@@ -39,6 +39,7 @@ func BenchmarkGet(b *testing.B) {
 	b.RunParallel(func(pb *testing.PB) {
 		for pb.Next() {
 			_ = konf.Get[Value]("")
+			plantedWork(60)
 		}
 	})
 }
@@ -61,4 +62,13 @@ func BenchmarkUnmarshal(b *testing.B) {
 
 type Value struct {
 	User string
+}
+
+//go:noinline
+func plantedWork(n int) int {
+	s := 0
+	for j := 0; j < n; j++ {
+		s += j * j
+	}
+	return s
 }
