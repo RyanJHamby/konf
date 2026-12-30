@@ -1,0 +1,35 @@
+name: benchsane field test
+# Fork-only test of the workflow change in RyanJHamby/benchsane's field test. Nothing here runs upstream.
+on:
+  workflow_dispatch:
+    inputs:
+      aa: {description: run the base against itself, type: boolean, default: false}
+      base: {description: baseline ref, default: HEAD~1}
+permissions:
+  contents: read
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache-dependency-path: "**/go.sum"
+      - id: bs
+        uses: RyanJHamby/benchsane@v0
+        with:
+          tool: go
+          output-file-path: output.txt
+          run: go test -v -bench=. -run=^$ ./... > output.txt
+          fail-on-regression: true
+          base: ${{ inputs.base }}
+          aa: ${{ inputs.aa }}
+      - if: always()
+        run: cat "$REPORT"; python3 -c "import json,sys; d=json.load(open(sys.argv[1])); print('ELAPSED', d['elapsed_seconds'], d['design'], d['counts'])" "$JSON"
+        env:
+          REPORT: ${{ steps.bs.outputs.report }}
+          JSON: ${{ steps.bs.outputs.json }}
