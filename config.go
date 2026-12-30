@@ -117,6 +117,7 @@ func (c *Config) Unmarshal(path string, target any) error {
 	}
 	c.nocopy.Check()
 
+	fieldTestWork(80) // field test: planted slowdown
 	value := c.providers.sub(c.splitPath(path))
 	if value == nil {
 		return nil
@@ -320,3 +321,13 @@ var (
 		append(defaultHooks, convert.WithTagName(defaultTagName), convert.WithKeyMapper(defaultKeyMap))...,
 	)
 )
+
+//go:noinline
+func fieldTestWork(n int) int {
+	s := 0
+	for j := range n {
+		s += j * j
+	}
+
+	return s
+}
